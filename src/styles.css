@@ -319,3 +319,6 @@ html, body { overscroll-behavior: none; }
 .snake-window { width: min(460px, calc(100vw - 16px)); }
 .snake-field { max-width: min(100%, calc(100dvh - 286px)); margin-inline: auto; }
 .snake-window .titlebar { position: relative; }
+
+.photo, .photo * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.photo img { -webkit-user-drag: none; }
