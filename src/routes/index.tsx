@@ -8,6 +8,7 @@ import { SecretExplorer } from "@/components/secret-explorer";
 import { SECRET_ROOTS, deleteSecretFolder, scatterFolders, type SecretNode } from "@/lib/secret-folders";
 import { ChibiSnakeGame } from "@/components/chibi-snake";
 import { PanelTop, Gamepad2, Settings, Image as ImageIcon } from "lucide-react";
+import { VladQuest } from "@/components/vlad-quest";
 import pikachu from "@/assets/chibi_andrey_pikachu.png";
 
 export const Route = createFileRoute("/")({
@@ -31,12 +32,13 @@ export const RARITY: Record<Rarity, { name: string; stars: number; cls: string }
   epic: { name: "эпическая", stars: 3, cls: "r-epic" },
   legendary: { name: "легендарная", stars: 4, cls: "r-legendary" },
 };
-export const SKINS: { id: string; name: string; src: string; clicks: number; cost: number; rarity: Rarity; no: string; needOwned?: number }[] = [
+export const SKINS: { id: string; name: string; src: string; clicks: number; cost: number; rarity: Rarity; no: string; needOwned?: number; needQuest?: boolean }[] = [
   { id: "base", name: "Чиби Андрей", src: base, clicks: 0, cost: 0, rarity: "common", no: "001" },
   { id: "2018", name: "Чиби Андрей 2018", src: y2018, clicks: 5000, cost: 10, rarity: "rare", no: "002" },
   { id: "alisa", name: "Чиби Алиса", src: alisa, clicks: 15000, cost: 25, rarity: "epic", no: "003" },
   { id: "pikachu", name: "Чиби Андрей с Пикачу", src: pikachu, clicks: 50000, cost: 75, rarity: "legendary", no: "004" },
   { id: "chudo", name: "Чиби чудо Андрей", src: "/skins/chudo.png", clicks: 0, cost: 10000, rarity: "legendary", no: "005", needOwned: 3 },
+  { id: "besedin", name: "Чиби Владислав Беседин", src: "/skins/besedin.png", clicks: 0, cost: 100, rarity: "legendary", no: "006", needQuest: true },
 ];
 
 function Card({ s, has }: { s: (typeof SKINS)[number]; has: boolean }) {
@@ -204,20 +206,24 @@ function Index() {
   const pickTheme = (n: string) => { setTheme(n); document.documentElement.dataset["theme"] = n; try { localStorage.setItem("chibi_theme", n); } catch {} };
   const pickFolderText = (c: string) => { setFolderText(c); try { localStorage.setItem("chibi_folder_text", c); } catch {} };
   const [unzipped, setUnzipped] = useState(false);
+  const [vlad, setVlad] = useState(false);
+  const [vladDone, setVladDone] = useState(false);
+  useEffect(() => { try { setVladDone(localStorage.getItem("chibi_vlad") === "1"); } catch {} }, []);
+  const finishVlad = () => { setVladDone(true); try { localStorage.setItem("chibi_vlad", "1"); } catch {} };
   const [zipMenu, setZipMenu] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => { try { document.documentElement.dataset["theme"] = localStorage.getItem("chibi_theme") || ""; } catch {} }, []);
   useEffect(() => { try { setUnzipped(localStorage.getItem("chibi_unzip") === "1"); } catch {} }, []);
   const unzip = () => { setUnzipped(true); setZipMenu(null); try { localStorage.setItem("chibi_unzip", "1"); } catch {} };
   const rezip = () => { setUnzipped(false); setMenu(null); setSecretRoot(null); try { localStorage.setItem("chibi_unzip", "0"); } catch {} };
   const zipAt = (x: number, y: number) => setZipMenu({ x: Math.min(x, window.innerWidth - 180), y: Math.min(y, window.innerHeight - 60) });
-  const deskIcons = [...WINS, ...(unzipped ? [] : [{ id: "zip", title: "квест.zip" }]), ...(!unzipped ? [] : SECRET_ROOTS.filter(node => !deletedFolders.includes(node.id)).map(node => ({ id: node.id, title: node.name })))];
+  const deskIcons = [...WINS, ...(unzipped ? [] : [{ id: "zip", title: "квест.zip" }]), { id: "concert", title: "концерт.zip" }, ...(!unzipped ? [] : SECRET_ROOTS.filter(node => !deletedFolders.includes(node.id)).map(node => ({ id: node.id, title: node.name })))];
   const [pos, setPos] = useState<Record<string, { c: number; r: number }>>({});
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; tc: number; tr: number } | null>(null);
   useEffect(() => {
     const fit = () => setCols(Math.max(3, Math.floor((deskRef.current?.clientWidth ?? 360) / CELL_W)));
     fit(); window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit);
   }, [boot]);
-  useEffect(() => { let saved: Record<string, { c: number; r: number }> = {}; try { saved = JSON.parse(localStorage.getItem("chibi_pos") || "{}") || {}; } catch {} const game = layoutIcons([...WINS.map((w) => w.id), ...(unzipped ? [] : ["zip"])], saved, cols); const next = scatterFolders((unzipped ? SECRET_ROOTS : []).filter(node => !deletedFolders.includes(node.id)).map(node => node.id), saved, cols, game); setPos(next); try { localStorage.setItem("chibi_pos", JSON.stringify(next)); } catch {} }, [cols, deletedFolders, unzipped]);
+  useEffect(() => { let saved: Record<string, { c: number; r: number }> = {}; try { saved = JSON.parse(localStorage.getItem("chibi_pos") || "{}") || {}; } catch {} const game = layoutIcons([...WINS.map((w) => w.id), ...(unzipped ? [] : ["zip"]), "concert"], saved, cols); const next = scatterFolders((unzipped ? SECRET_ROOTS : []).filter(node => !deletedFolders.includes(node.id)).map(node => node.id), saved, cols, game); setPos(next); try { localStorage.setItem("chibi_pos", JSON.stringify(next)); } catch {} }, [cols, deletedFolders, unzipped]);
   const startDrag = (e: React.PointerEvent<HTMLButtonElement>, id: string) => {
     if (e.button > 0) return;
     if (!deskRef.current) return;
@@ -301,7 +307,7 @@ function Index() {
     setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 900);
   };
   const unlock = (s: (typeof SKINS)[number]) => {
-    if (clicks < s.clicks || coins < s.cost || owned.length < (s.needOwned ?? 0)) return;
+    if (clicks < s.clicks || coins < s.cost || owned.length < (s.needOwned ?? 0) || (s.needQuest && !vladDone)) return;
     setSpent((x) => x + s.cost);
     setOwned((o) => [...o, s.id]);
     setSkin(s.id);
@@ -383,12 +389,12 @@ function Index() {
       {/* значки на рабочем столе — свободное размещение по сетке, как в Windows */}
       <div ref={deskRef} className="relative mb-4" style={{ height: deskH }}>
         {deskIcons.map((w) => { const p = pos[w.id] ?? { c: 0, r: 0 }; const d = drag?.id === w.id; return (
-          <Button variant="osFile" key={w.id} data-folder-id={w.id} onClick={(e) => { if (movedRef.current) return; if (w.id === "zip") { e.stopPropagation(); zipAt(e.clientX, e.clientY); return; } const secret = SECRET_ROOTS.find(node => node.id === w.id); if (secret) setSecretRoot(secret); else { const win = WINS.find(win => win.id === w.id); if (win) focus(win.id); } }}
+          <Button variant="osFile" key={w.id} data-folder-id={w.id} onClick={(e) => { if (movedRef.current) return; if (w.id === "zip") { e.stopPropagation(); zipAt(e.clientX, e.clientY); return; } if (w.id === "concert") { if (vladDone || window.confirm("распаковать концерт.zip?")) setVlad(true); return; } const secret = SECRET_ROOTS.find(node => node.id === w.id); if (secret) setSecretRoot(secret); else { const win = WINS.find(win => win.id === w.id); if (win) focus(win.id); } }}
             onPointerDown={(e) => startDrag(e, w.id)}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); if (w.id === "zip") zipAt(e.clientX, e.clientY); else if (SECRET_ROOTS.some(node => node.id === w.id)) setFolderMenu({ id: w.id, x: Math.min(e.clientX, window.innerWidth - 180), y: Math.min(e.clientY, window.innerHeight - 80) }); }}
             style={{ position: "absolute", left: d ? drag.x : p.c * CELL_W, top: d ? drag.y : p.r * CELL_H, touchAction: "none", zIndex: d ? 5 : 1 }}
             className={`${d ? "icon-drag " : ""}desktop-file`}>
-            {w.id === "zip" ? <ZipIco /> : <FolderIco />}
+            {w.id === "zip" || w.id === "concert" ? <ZipIco /> : <FolderIco />}
             <span className="text-[11px] leading-tight text-center drop-shadow" style={folderText ? { color: folderText } : undefined}>{w.title}</span>
           </Button>); })}
         {drag && <div className="absolute w-20 h-[72px] rounded-md border-2 border-dashed border-primary-foreground/70 pointer-events-none" style={{ left: drag.tc * CELL_W, top: drag.tr * CELL_H }} />}
@@ -403,8 +409,8 @@ function Index() {
             <div className="flex justify-end items-start">
               <div className="text-right leading-tight"><div className="text-2xl">{clicks}</div><div className="text-xs text-muted-foreground">кликов</div></div>
             </div>
-            <button onPointerDown={click} onContextMenu={(e) => e.preventDefault()} style={{ touchAction: "none", WebkitTouchCallout: "none" }} className="relative mx-auto mt-2 block w-[min(18rem,70vw)] aspect-square select-none">
-              <img key={pop} src={cur.src} alt={cur.name} draggable={false}
+            <button onPointerDown={click} onContextMenu={(e) => e.preventDefault()} style={{ touchAction: "none", WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none", WebkitTapHighlightColor: "transparent" }} className="relative mx-auto mt-2 block w-[min(18rem,70vw)] aspect-square select-none">
+              <img key={pop} src={cur.src} alt={cur.name} draggable={false} style={{ pointerEvents: "none", WebkitTouchCallout: "none", userSelect: "none" }}
                 className={`w-full h-full object-contain pop ${zap ? "zap" : ""}`} />
               {zap && <Bolt />}
               {floats.map((f) => (
@@ -447,13 +453,13 @@ function Index() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {list.map((s) => {
               const has = owned.includes(s.id);
-              const can = clicks >= s.clicks && coins >= s.cost && owned.length >= (s.needOwned ?? 0);
+              const can = clicks >= s.clicks && coins >= s.cost && owned.length >= (s.needOwned ?? 0) && (!s.needQuest || vladDone);
               return (
                 <button key={s.id} onClick={() => (has ? setSkin(s.id) : unlock(s))}
                   className={`text-left ${skin === s.id ? "card-on" : ""} ${!has && !can ? "opacity-80" : ""}`}>
                   <Card s={s} has={has} />
                   <div className="text-xs text-muted-foreground flex flex-wrap items-center justify-center gap-1 mt-1">
-                    {has ? (skin === s.id ? "надет" : "надеть") : <>{s.needOwned ? `${s.needOwned} скина + ` : `${s.clicks} кликов + `}{s.cost} <Coin small /></>}
+                    {has ? (skin === s.id ? "надет" : "надеть") : <>{s.needQuest ? (vladDone ? "" : "квест + ") : s.needOwned ? `${s.needOwned} скина + ` : `${s.clicks} кликов + `}{s.cost} <Coin small /></>}
                   </div>
                 </button>
               );
@@ -524,6 +530,7 @@ function Index() {
         <ChibiSnakeGame active={top === "snake" && !startMenu && !look && !credits && !secretRoot} />
       </section>}
 
+      {vlad && <VladQuest done={vladDone} onDone={finishVlad} onClose={() => setVlad(false)} />}
       {secretRoot && <SecretExplorer key={secretRoot.id} root={secretRoot} onClose={() => setSecretRoot(null)} onDelete={() => removeFolder(secretRoot.id)} />}
       {unzipped && <button className="xpbtn fixed bottom-14 right-3 z-[55] px-3 py-1 text-primary-foreground shadow-lg" onClick={() => { if (window.confirm("завершить поиск и собрать всё обратно в квест.zip?")) rezip(); }}>завершить поиск</button>}
       {zipMenu && <div className="ctxmenu fixed z-[60] w-44" style={{ left: zipMenu.x, top: zipMenu.y }} onClick={e => e.stopPropagation()}><button className="ctxitem" onClick={() => { if (window.confirm("распаковать квест.zip?")) unzip(); else setZipMenu(null); }}>распаковать</button></div>}
