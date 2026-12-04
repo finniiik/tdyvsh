@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import base from "@/assets/chibi_andrey_updated.png";
 import y2018 from "@/assets/chibi_andrey_2018_updated.png";
 import alisa from "@/assets/chibi_alisa_updated.png";
@@ -33,13 +34,14 @@ function SkinImg({ src, ...p }: React.ImgHTMLAttributes<HTMLImageElement>) {
 function GiftReveal({ g, onDone }: { g: Gift; onDone: () => void }) {
   const [step, setStep] = useState(0);
   useEffect(() => { const t = [setTimeout(() => setStep(1), 1600), setTimeout(() => setStep(2), 3400)]; return () => t.forEach(clearTimeout); }, []);
-  return (
+  return createPortal(
     <div className="reveal" onClick={() => (step < 2 ? setStep(step + 1) : onDone())}>
       <SnowBurst k={step + 1} />
       {step === 0 && <img key="s" src={strawberry} alt="клубника" className="reveal3d w-40 h-40 object-contain" />}
-      {step === 1 && <div key="c" className="reveal3d w-72 max-w-[80vw]"><img src={postcardArt} alt="" className="w-full rounded-md" /><p className="mt-2 text-center text-primary-foreground">{g.from_nick}: «{g.wish}»</p></div>}
+      {step === 1 && <div key="c" className="reveal3d reveal-postcard"><img src={postcardArt} alt="Открытка с бумажным корабликом" className="reveal-postcard-art" /><p className="reveal-postcard-text text-primary-foreground">{g.from_nick}: «{g.wish}»</p></div>}
       {step === 2 && <div key="k" className="reveal3d flex flex-col items-center"><SkinImg src={ny0} alt="" className="w-56 h-56 object-contain" /><p className="text-primary-foreground">новый скин: новогодний Чиби Андрей</p><p className="text-xs text-primary-foreground opacity-70">нажми, чтобы закрыть</p></div>}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
