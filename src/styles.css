@@ -251,74 +251,22 @@ body { font-family: var(--font-cute); background: radial-gradient(circle at 30% 
 .icon-drag { opacity: .4; }
 html, body { overscroll-behavior: none; }
 
-/* переливающийся голографический полароид */
-.holo-frame { position: relative; border: 2.5px solid var(--border); border-radius: 6px; background: linear-gradient(120deg, oklch(0.92 0.06 350), oklch(0.92 0.06 230), oklch(0.92 0.06 300), oklch(0.94 0.06 160), oklch(0.95 0.07 90), oklch(0.92 0.06 350)); background-size: 300% 300%; animation: holo 4s ease-in-out infinite; box-shadow: 0 3px 0 var(--border); }
-@keyframes holo { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.snow span { position: absolute; top: -30px; color: oklch(0.72 0.13 240); text-shadow: 0 0 6px oklch(0.85 0.1 230); animation: snowfall linear infinite; }
+@keyframes snowfall { to { transform: translate(40px, 110vh) rotate(360deg); } }
+.postcard { perspective: 900px; width: 100%; aspect-ratio: 2.4; }
+.postcard-in { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.3,1.3,.5,1); transform-style: preserve-3d; }
+.postcard[data-flip] .postcard-in { transform: rotateY(180deg); }
+.postcard-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 22px; overflow: hidden; border: 2.5px solid var(--border); background: oklch(0.62 0.09 250); }
+.postcard-face img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
+.postcard-back { transform: rotateY(180deg); background: var(--card); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.postcard-wish { flex: 1; width: 100%; resize: none; background: repeating-linear-gradient(transparent 0 23px, color-mix(in oklab, var(--border) 25%, transparent) 23px 24px); line-height: 24px; font-size: 15px; color: var(--card-foreground); outline: none; overflow: auto; white-space: pre-wrap; }
 
-/* Secret explorer uses the original OS palette and chrome. */
-.os-button { background: var(--chrome); color: var(--primary-foreground); border: 2px solid var(--border); box-shadow: 0 2px 0 var(--border); }
-.os-icon-button { background: var(--card); color: var(--foreground); border: 2px solid var(--border); flex-shrink: 0; }
-.os-file-button { color: var(--foreground); background: transparent; border: 0; border-radius: 4px; white-space: normal; height: auto; }
-.os-file-button:hover, .os-icon-button:hover { background: var(--accent); }
-.desktop-file { display: flex; flex-direction: column; gap: 4px; width: 80px; min-height: 76px; padding: 0; color: var(--folder-text, var(--primary-foreground)) !important; font-size: 11px; line-height: 1.15; }
-.desktop-file > svg { width: 48px; height: 40px; }
-.desktop-file > span { max-width: 80px; overflow-wrap: anywhere; }
-.secret-overlay { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; padding: 12px; background: color-mix(in oklab, var(--foreground) 25%, transparent); }
-.secret-window { width: min(560px, 100%); max-height: calc(100dvh - 64px); display: flex; flex-direction: column; overflow: hidden; }
-.secret-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 7px 5px 12px; }
-.secret-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.secret-title .os-icon-button { width: 25px; height: 25px; padding: 2px; }
-.secret-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 2px solid var(--border); }
-.secret-address { flex: 1; min-width: 0; max-height: 44px; overflow: auto; overflow-wrap: anywhere; font-size: 12px; }
-.secret-content { padding: 16px; min-height: 180px; overflow: auto; }
-.secret-files { display: flex; flex-wrap: wrap; gap: 12px; }
-.secret-files .os-file-button { display: flex; flex-direction: column; gap: 8px; width: 100px; min-height: 90px; padding: 8px; font-size: 12px; }
-.secret-files .os-file-button svg { width: 44px; height: 40px; color: var(--primary); fill: color-mix(in oklab, var(--primary) 25%, transparent); }
-.secret-files span { overflow-wrap: anywhere; max-width: 100%; }
-.secret-photo { display: block; width: 100%; max-height: calc(100dvh - 230px); object-fit: contain; }
-.secret-video { display: block; width: 100%; max-height: calc(100dvh - 230px); background: var(--foreground); }
-.secret-lock-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in oklab, var(--foreground) 35%, transparent); }
-.secret-lock { width: min(380px, 100%); overflow: hidden; }
-.secret-form { padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
-.secret-lock-symbol { width: 36px; height: 36px; color: var(--primary); }
-.secret-form input { background: var(--card); border: 2px solid var(--border); border-radius: 3px; padding: 7px 10px; width: 100%; user-select: text; }
-.secret-error { min-height: 20px; color: var(--destructive); }
-.secret-actions { display: flex; justify-content: flex-end; gap: 8px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
-
-.wheel-scene { contain: paint; overflow: hidden; }
-.oswin .titlebar { cursor: grab; touch-action: none; user-select: none; }
-.oswin { resize: both; min-width: 260px; min-height: 180px; max-width: 100vw; }
-[data-theme="dark"] { --background: oklch(0.22 0.03 350); --foreground: oklch(0.96 0.01 350); --card: oklch(0.28 0.035 350); --card-foreground: oklch(0.96 0.01 350); --muted: oklch(0.32 0.03 350); --muted-foreground: oklch(0.8 0.03 350); --accent: oklch(0.38 0.05 350); --border: oklch(0.12 0.02 350); --link: oklch(0.82 0.1 350); --desktop-label: oklch(0.15 0.02 350); --scene: linear-gradient(180deg, oklch(0.36 0.05 345), oklch(0.3 0.04 350)); }
-[data-theme="dark"] body, [data-theme="dark"] .desktop { background: oklch(0.2 0.025 350); }
-[data-theme="blue"] { --background: oklch(0.9 0.04 240); --card: oklch(0.97 0.015 240); --primary: oklch(0.62 0.13 240); --accent: oklch(0.86 0.06 240); --border: oklch(0.36 0.08 250); --link: oklch(0.42 0.12 250); --chrome: linear-gradient(180deg, oklch(0.5 0.1 245), oklch(0.38 0.1 250)); --scene: linear-gradient(180deg, oklch(0.82 0.05 230), oklch(0.9 0.03 220)); }
-[data-theme="blue"] body, [data-theme="blue"] .desktop { background: oklch(0.64 0.04 240); }
-
-/* Shared edge resizing and desktop Start menu. */
-.oswin { resize: none; min-width: min(260px, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: calc(100dvh - 92px); top: calc(50% - 5px); overflow: auto; }
-.oswin > .titlebar { position: sticky; top: 0; z-index: 3; }
-.window-resize { display: none; }
-.oswin .window-resize { display: block; position: fixed; top: 0; bottom: 0; width: 10px; cursor: ew-resize; touch-action: none; z-index: 5; }
-.window-resize-left { left: 0; }
-.window-resize-right { right: 0; }
-.oswin .photo > button { max-width: 100%; }
-.oswin .grid { grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); }
-.start-taskbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 4px 8px; min-height: 44px; background: var(--card); border-top: 2px solid var(--border); padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-.start-button { min-width: 90px; height: 34px; }
-.start-menu { position: fixed; bottom: calc(48px + env(safe-area-inset-bottom)); left: 8px; width: min(280px, calc(100vw - 16px)); max-height: calc(100dvh - 88px); overflow: auto; z-index: 60; }
-.start-entry { justify-content: flex-start; min-height: 36px; padding: 6px 10px; width: 100%; text-align: left; }
-.start-entry:hover { background: var(--accent); }
-.snake-content { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.snake-field { position: relative; width: 100%; aspect-ratio: 1; background-color: var(--card); background-image: linear-gradient(to right, var(--accent) 1px, transparent 1px), linear-gradient(to bottom, var(--accent) 1px, transparent 1px); background-size: 6.25% 6.25%; border: 2px solid var(--border); overflow: hidden; touch-action: none; }
-.snake-chibi { position: absolute; width: 6.25%; height: 6.25%; object-fit: contain; pointer-events: none; }
-.snake-food { background: var(--accent); border-radius: 50%; outline: 1px solid var(--primary); }
-.snake-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: color-mix(in oklab, var(--card) 85%, transparent); font-size: 20px; }
-.snake-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.snake-dpad { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 40px); gap: 4px; }
-.snake-dpad > button { width: 40px; height: 40px; touch-action: manipulation; }
-.snake-window { width: min(460px, calc(100vw - 16px)); }
-.snake-field { max-width: min(100%, calc(100dvh - 286px)); margin-inline: auto; }
-.snake-window .titlebar { position: relative; }
-
-.photo, .photo * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.photo img { -webkit-user-drag: none; }
+.snowburst { position: absolute; left: 50%; top: 45%; pointer-events: none; z-index: 5; }
+.snowburst span { position: absolute; color: oklch(0.72 0.13 240); text-shadow: 0 0 8px oklch(0.88 0.1 230); animation: burst 1.2s ease-out forwards; }
+@keyframes burst { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(-1 * var(--d) - 60px)) scale(1.3) rotate(180deg); opacity: 0; } }
+.gift-in { animation: giftin .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes giftin { from { opacity: 0; transform: translateY(-14px) scale(.96); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.reveal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:oklch(0.25 0.05 250/.7);perspective:900px}
+.reveal3d{animation:pop3d .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes pop3d{from{opacity:0;transform:rotateY(-90deg) scale(.3) translateZ(-200px)}60%{transform:rotateY(12deg) scale(1.08)}to{opacity:1;transform:none}}
