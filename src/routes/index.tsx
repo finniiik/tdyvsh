@@ -16,6 +16,24 @@ import ny1 from "@/assets/chibi_newyear_1.webp";
 import ny2 from "@/assets/chibi_newyear_2.webp";
 import strawberry from "@/assets/strawberry.webp";
 import postcardArt from "@/assets/postcard_boat.png";
+// Compatibility for old phone browsers and in-app WebViews: storage may throw and newer APIs may be missing.
+if (typeof window !== "undefined") {
+  const mem = new Map<string, string>();
+  let store: Storage | null = null;
+  try { store = window.localStorage; const k = "__chibi_t"; store.setItem(k, "1"); store.removeItem(k); } catch { store = null; }
+  if (!store) {
+    const fake = { getItem: (k: string) => mem.has(k) ? mem.get(k)! : null, setItem: (k: string, v: string) => { mem.set(k, String(v)); }, removeItem: (k: string) => { mem.delete(k); }, clear: () => mem.clear(), key: (i: number) => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
+    try { Object.defineProperty(window, "localStorage", { configurable: true, value: fake }); } catch {}
+  } else {
+    const set = store.setItem.bind(store);
+    try { store.setItem = (k: string, v: string) => { try { set(k, v); } catch { mem.set(k, v); } }; } catch {}
+  }
+  const c = (window.crypto || {}) as Crypto;
+  if (typeof c.randomUUID !== "function") {
+    try { Object.defineProperty(c, "randomUUID", { configurable: true, value: () => "10000000-1000-4000-8000-100000000000".replace(/[018]/g, ch => (Number(ch) ^ Math.floor(Math.random() * 16) >> Number(ch) / 4).toString(16)) }); } catch {}
+  }
+  if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { configurable: true, writable: true, value: function (this: unknown[], n: number) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return this[n]; } });
+}
 const SB_URL = "https://c--879b3fad-0611-428a-a5c1-173b82172bcd-prod.lovable.cloud", SB_KEY = "sb_publishable_GZ9mzyQQC_VbAANQFUCugg__XX29S5Z";
 async function rpc(fn: string, args: Record<string, unknown> = {}): Promise<{ data: any; error: unknown }> {
   try { const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(args) }); if (!r.ok) return { data: null, error: r.status }; return { data: await r.json(), error: null }; } catch (e) { return { data: null, error: e }; }
