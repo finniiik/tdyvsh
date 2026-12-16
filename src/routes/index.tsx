@@ -592,10 +592,10 @@ function Index() {
           </div>
           {cur.id === "birthday" && <div className="mt-3 flex flex-col gap-2">
             <span className="text-xs text-center text-muted-foreground">положение Именинника Андрея</span>
-            <div className="grid grid-cols-3 gap-2" role="group" aria-label="положение Именинника Андрея">
+            <div className="birthday-poses" role="group" aria-label="положение Именинника Андрея">
               {BD_FRAMES.map((src, pose) => <Button key={src} variant="osFile" aria-label={`положение ${pose + 1}`} aria-pressed={birthdayPosition === pose} onClick={() => chooseBirthdayPose(pose)}
-                className={`h-16 min-w-0 p-1 border-2 rounded-md ${birthdayPosition === pose ? "border-primary bg-accent" : "border-border bg-card"}`}>
-                <img src={src} alt="" className="h-full w-full object-contain" draggable={false} />
+                className="birthday-pose">
+                <img src={src} alt="" draggable={false} />
               </Button>)}
             </div>
           </div>}
