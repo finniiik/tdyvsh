@@ -10,6 +10,7 @@ import { SECRET_ROOTS, deleteSecretFolder, scatterFolders, type SecretNode } fro
 import { ChibiSnakeGame } from "@/components/chibi-snake";
 import { PanelTop, Gamepad2, Settings, Image as ImageIcon } from "lucide-react";
 import { VladQuest } from "@/components/vlad-quest";
+import { Birthday, BD_FRAMES } from "@/components/birthday";
 import pikachu from "@/assets/chibi_andrey_pikachu.png";
 import ny0 from "@/assets/chibi_newyear_0.webp";
 import ny1 from "@/assets/chibi_newyear_1.webp";
@@ -46,8 +47,8 @@ function useFrame(on: boolean) {
   return i;
 }
 function SkinImg({ src, ...p }: React.ImgHTMLAttributes<HTMLImageElement>) {
-  const ny = src === ny0; const i = useFrame(ny);
-  return <img {...p} src={ny ? NY_FRAMES[i] : src} />;
+  const fr = src === ny0 ? NY_FRAMES : src === BD_FRAMES[0] ? BD_FRAMES : null; const i = useFrame(!!fr);
+  return <img {...p} src={fr ? fr[i] : src} />;
 }
 function GiftReveal({ g, onDone }: { g: Gift; onDone: () => void }) {
   const [step, setStep] = useState(0);
@@ -93,6 +94,7 @@ export const SKINS: { id: string; name: string; src: string; clicks: number; cos
   { id: "chudo", name: "Чиби чудо Андрей", src: "/skins/chudo.png", clicks: 0, cost: 10000, rarity: "legendary", no: "005", needOwned: 3 },
   { id: "besedin", name: "Чиби Владислав Беседин", src: "/skins/besedin.png", clicks: 0, cost: 100, rarity: "legendary", no: "006", needQuest: true },
   { id: "newyear", name: "Новогодний Чиби Андрей", src: ny0, clicks: Infinity, cost: 0, rarity: "epic", no: "007" },
+  { id: "birthday", name: "Именинник Андрей", src: BD_FRAMES[0] ?? "", clicks: Infinity, cost: 0, rarity: "legendary", no: "008" },
 ];
 
 function Card({ s, has }: { s: (typeof SKINS)[number]; has: boolean }) {
@@ -157,7 +159,7 @@ function Clock() {
   return <span className="tabular-nums">{t}</span>;
 }
 
-type WinId = "clicker" | "collection" | "fortune" | "quests" | "mail" | "wallpaper" | "scratch" | "snake";
+type WinId = "clicker" | "collection" | "fortune" | "quests" | "mail" | "birthday" | "wallpaper" | "scratch" | "snake";
 const WINS: { id: WinId; title: string }[] = [
   { id: "clicker", title: "пирочибиклик" },
   { id: "collection", title: "коллекция" },
@@ -165,6 +167,7 @@ const WINS: { id: WinId; title: string }[] = [
   { id: "quests", title: "задания" },
   { id: "scratch", title: "полароид" },
   { id: "mail", title: "подарки" },
+  { id: "birthday", title: "др андрея" },
 ];
 function Snow() {
   const [f, setF] = useState<{ l: number; d: number; s: number; o: number }[]>([]);
@@ -620,7 +623,7 @@ function Index() {
                   className={`text-left ${skin === s.id ? "card-on" : ""} ${!has && !can ? "opacity-80" : ""}`}>
                   <Card s={s} has={has} />
                   <div className="text-xs text-muted-foreground flex flex-wrap items-center justify-center gap-1 mt-1">
-                    {has ? (skin === s.id ? "надет" : "надеть") : s.id === "newyear" ? "из клубничного подарка" : <>{s.needQuest ? (vladDone ? "" : "квест + ") : s.needOwned ? `${s.needOwned} скина + ` : `${s.clicks} кликов + `}{s.cost} <Coin small /></>}
+                    {has ? (skin === s.id ? "надет" : "надеть") : s.id === "newyear" ? "из клубничного подарка" : s.id === "birthday" ? "за пожелание Андрею" : <>{s.needQuest ? (vladDone ? "" : "квест + ") : s.needOwned ? `${s.needOwned} скина + ` : `${s.clicks} кликов + `}{s.cost} <Coin small /></>}
                   </div>
                 </button>
               );
@@ -661,6 +664,11 @@ function Index() {
         <section className={winCls("mail")} style={winStyle("mail")} onPointerDown={(e) => winDown(e, "mail")}>
           <TitleBar title="подарки.exe" onClose={() => close("mail")} />
           <Mail onGift={() => { setGifts((g) => (g.includes("newyear") ? g : [...g, "newyear"])); setOwned((o) => (o.includes("newyear") ? o : [...o, "newyear"])); }} />
+        </section>
+
+        <section className={winCls("birthday")} style={winStyle("birthday")} onPointerDown={(e) => winDown(e, "birthday")}>
+          <TitleBar title="др андрея.exe" onClose={() => close("birthday")} />
+          <Birthday onSkin={() => { setGifts((g) => (g.includes("birthday") ? g : [...g, "birthday"])); setOwned((o) => (o.includes("birthday") ? o : [...o, "birthday"])); setSkin("birthday"); }} />
         </section>
 
         <section className={winCls("wallpaper")} style={winStyle("wallpaper")} onPointerDown={(e) => winDown(e, "wallpaper")}>
