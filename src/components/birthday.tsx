@@ -7,6 +7,10 @@ import cake from "@/assets/cake.webp";
 import card from "@/assets/postcard_birthday.webp";
 
 export const BD_FRAMES = [bd0, bd1, bd2];
+export function birthdayPose(value: unknown): number {
+  const pose = Number(value);
+  return Number.isInteger(pose) && pose >= 0 && pose < BD_FRAMES.length ? pose : 0;
+}
 /** Пожелания принимаются до 17 декабря 12:00 по Москве. */
 export const WISH_DEADLINE = Date.UTC(2026, 11, 17, 9, 0);
 export const wishesOpen = (now: number) => now < WISH_DEADLINE;
@@ -174,7 +178,7 @@ export function Birthday({ onSkin }: { onSkin: () => void }) {
       {msg && <p className="text-sm text-center">{msg}</p>}
       {sent && <div className="pill p-2 grid grid-cols-[auto_minmax(0,1fr)] gap-3 items-center text-sm"><img src={cake} alt="тортик" className="w-14 h-14 object-contain" /><span>тортик и скин «Именинник Андрей» твои — он лежит в коллекции</span></div>}
       <p className="text-xs opacity-70 text-center">пожелания принимаются до 17 декабря, 12:00 мск · одно на игрока · без мата</p>
-      {admin ? <Admin /> : <button onClick={() => setAdmin(true)} className="text-[10px] underline opacity-50 self-center">для организатора</button>}
+      {admin && <Admin />}
     </div>
   );
 }

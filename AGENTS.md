@@ -31,3 +31,5 @@ use the editor.
 
 - Use the shared OS window edge controls for pointer-based width resizing so desktop and touch interactions stay consistent.
 - Keep Chibi Snake isolated from clicker currency and run its movement, growth and collisions through snake-game-engine so existing progress is unaffected.
+
+- Keep birthday tap pose selection in a separate browser preference, outside signed clicker progress, so changing a pose cannot alter currency or skin ownership.

@@ -10,7 +10,7 @@ import { SECRET_ROOTS, deleteSecretFolder, scatterFolders, type SecretNode } fro
 import { ChibiSnakeGame } from "@/components/chibi-snake";
 import { PanelTop, Gamepad2, Settings, Image as ImageIcon } from "lucide-react";
 import { VladQuest } from "@/components/vlad-quest";
-import { Birthday, BD_FRAMES } from "@/components/birthday";
+import { Birthday, BD_FRAMES, birthdayPose } from "@/components/birthday";
 import pikachu from "@/assets/chibi_andrey_pikachu.png";
 import ny0 from "@/assets/chibi_newyear_0.webp";
 import ny1 from "@/assets/chibi_newyear_1.webp";
@@ -47,7 +47,7 @@ function useFrame(on: boolean) {
   return i;
 }
 function SkinImg({ src, ...p }: React.ImgHTMLAttributes<HTMLImageElement>) {
-  const fr = src === ny0 ? NY_FRAMES : src === BD_FRAMES[0] ? BD_FRAMES : null; const i = useFrame(!!fr);
+  const fr = src === ny0 ? NY_FRAMES : null; const i = useFrame(!!fr);
   return <img {...p} src={fr ? fr[i] : src} />;
 }
 function GiftReveal({ g, onDone }: { g: Gift; onDone: () => void }) {
@@ -331,6 +331,13 @@ function Index() {
   const [clicks, setClicks] = useState(0);
   const [owned, setOwned] = useState<string[]>(["base"]);
   const [skin, setSkin] = useState("base");
+  const [birthdayPosition, setBirthdayPosition] = useState(0);
+  useEffect(() => { try { setBirthdayPosition(birthdayPose(localStorage.getItem("chibi_birthday_pose"))); } catch {} }, []);
+  const chooseBirthdayPose = (pose: number) => {
+    const next = birthdayPose(pose);
+    setBirthdayPosition(next);
+    try { localStorage.setItem("chibi_birthday_pose", String(next)); } catch {}
+  };
   const [pop, setPop] = useState(0);
   const [floats, setFloats] = useState<{ id: number; x: number; y: number }[]>([]);
   const [zap, setZap] = useState(false);
@@ -574,7 +581,7 @@ function Index() {
               <div className="text-right leading-tight"><div className="text-2xl">{clicks}</div><div className="text-xs text-muted-foreground">кликов</div></div>
             </div>
             <button onPointerDown={click} onContextMenu={(e) => e.preventDefault()} style={{ touchAction: "none", WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none", WebkitTapHighlightColor: "transparent" }} className="relative mx-auto mt-2 block w-[min(18rem,70vw)] aspect-square select-none">
-              <SkinImg key={pop} src={cur.src} alt={cur.name} draggable={false} style={{ pointerEvents: "none", WebkitTouchCallout: "none", userSelect: "none" }}
+              <SkinImg key={pop} src={cur.id === "birthday" ? BD_FRAMES[birthdayPosition] ?? cur.src : cur.src} alt={cur.name} draggable={false} style={{ pointerEvents: "none", WebkitTouchCallout: "none", userSelect: "none" }}
                 className={`w-full h-full object-contain pop ${zap ? "zap" : ""}`} />
               {zap && <Bolt />}
               {floats.map((f) => (
@@ -583,6 +590,15 @@ function Index() {
               ))}
             </button>
           </div>
+          {cur.id === "birthday" && <div className="mt-3 flex flex-col gap-2">
+            <span className="text-xs text-center text-muted-foreground">положение Именинника Андрея</span>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="положение Именинника Андрея">
+              {BD_FRAMES.map((src, pose) => <Button key={src} variant="osFile" aria-label={`положение ${pose + 1}`} aria-pressed={birthdayPosition === pose} onClick={() => chooseBirthdayPose(pose)}
+                className={`h-16 min-w-0 p-1 border-2 rounded-md ${birthdayPosition === pose ? "border-primary bg-accent" : "border-border bg-card"}`}>
+                <img src={src} alt="" className="h-full w-full object-contain" draggable={false} />
+              </Button>)}
+            </div>
+          </div>}
           </div>
           <div className="statusbar">
             <span>до коина</span>
