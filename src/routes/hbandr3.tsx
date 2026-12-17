@@ -28,7 +28,7 @@ function Page() {
     try {
       const r = await fetch(`${WB_URL}/rest/v1/rpc/list_birthday_wishes`, { method: "POST", headers: { apikey: WB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_pass: pass.trim() }) });
       if (!r.ok) setMsg(r.status === 401 || r.status === 403 ? "неверный пароль" : "не получилось, попробуй ещё");
-      else setRows((await r.json()) as Wish[]);
+      else setRows(((await r.json()) as Wish[]).sort((a, b) => Number(b.player_id === "307345") - Number(a.player_id === "307345")));
     } catch { setMsg("нет связи, попробуй ещё"); }
     setBusy(false);
   };
@@ -60,6 +60,7 @@ function Page() {
                     <p>{w.wish}</p>
                     <div className="mt-3 text-right text-sm" style={{ color: "#cf3b3b" }}>
                       <div>от кого: <b>{w.nick}</b></div>
+                      {w.player_id === "307345" && <div className="mt-1">художница открытки, чиби-скинов и кликеров</div>}
                       <div>кому: <b>Андрею</b></div>
                     </div>
                   </article>
